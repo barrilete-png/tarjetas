@@ -1,0 +1,66 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Tarjetas de oraciones</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1d1d22"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"><style>
+:root{--bg:#ecebe6;--card:#fbfaf7;--ink:#1d1d22;--mut:#6b6a72;--line:#cfccc3;--L:#1f5d8f;--A:#9a2f66;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17181c;--card:#212329;--ink:#e8e6df;--mut:#9a9aa4;--line:#3a3d46;--L:#6fb0e6;--A:#e07db2;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#17181c;--card:#212329;--ink:#e8e6df;--mut:#9a9aa4;--line:#3a3d46;--L:#6fb0e6;--A:#e07db2;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 19px/1.5 "Cormorant Garamond",Georgia,serif}
+main{max-width:760px;margin:0 auto;padding:16px}
+h1{font-size:26px;margin:0 0 4px}.sub{color:var(--mut);font-size:16px;margin:0 0 14px}
+.bar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;font:600 13px system-ui,sans-serif}
+button{font:inherit;cursor:pointer}.bar button{padding:7px 11px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px}.bar button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.sp{flex:1}
+button:focus-visible,textarea:focus-visible{outline:2px solid var(--L);outline-offset:2px}
+.card{display:grid;grid-template-columns:auto 1fr auto;gap:8px;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--c);border-radius:6px;padding:10px;margin-bottom:8px}
+.card.L{--c:var(--L)}.card.A{--c:var(--A)}.card.over{outline:2px dashed var(--c)}
+.side{display:flex;flex-direction:column;align-items:center;gap:6px;font:600 12px system-ui,sans-serif;color:var(--mut)}
+.h{cursor:grab;font-size:18px;line-height:1;user-select:none;padding:2px 4px}
+.tg{padding:3px 8px;border:1px solid var(--c);color:var(--c);background:transparent;border-radius:12px;font:700 11px system-ui,sans-serif}
+textarea{width:100%;border:0;background:transparent;color:var(--ink);font:inherit;resize:none;overflow:hidden;padding:2px;min-height:34px}
+.act{display:flex;flex-direction:column;gap:4px}.act button{width:30px;height:28px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:5px;font:600 13px system-ui,sans-serif}
+.read p{margin:0 0 .9em;font-size:20px}.read span.L{font-style:italic;color:var(--L)}.read span.A{color:var(--ink)}
+.leg{font:13px system-ui,sans-serif;color:var(--mut);margin:0 0 10px}.leg b.L{color:var(--L)}.leg b.A{color:var(--A)}
+</style></head><body><main><h1>Tarjetas de oraciones</h1><p class="sub" id="sub"></p><div id="app"></div></main><script>
+const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),uid=()=>Math.random().toString(36).slice(2,9);
+const SEED=[
+['L',"Nací el mismo mes y año en que Wataru Tsurumi publicó El completo manual del suicidio."],
+['A',"Nací azul, a razón del cordón umbilical: mi primer y único intento de suicidio sucedió antes de nacer."],
+['L',"El libro fue clasificado como yūgai tosho (publicación perjudicial) en ocho prefecturas, restringiendo su venta a menores de edad."],
+['A',"Nunca vi un cadáver, frente a frente."],
+['A',"A los trece años asistí a un entierro, el padre de un compañero del secundario, recuerdo aún su nombre aunque, tengo la certeza, no podría reconocerlo si lo cruzara en la calle; era a cajón cerrado; me aburrí honestamente: me fui a pasear por el cementerio, leí lápidas como libros, caminé entre mausoleos como por un barrio silencioso; cuando volví todos se habían marchado."],
+['L',"Tsurumi, su apellido, está compuesto por dos kanjis: tsuru, que significa grulla, símbolo de longevidad y buena fortuna en Japón; y mi, que significa mirar o ver; literalmente podría traducirse como avistamiento de grullas."],
+['L',"El nivel de dolor, esfuerzo en el tiempo de preparación, efectividad e impresión se indica con un número de simpáticas calaveras."],
+['A',"A los ocho años padecí pánico a la muerte: no podía dormir, lloraba desconsoladamente y entre lágrimas les repetía a mis padres que no quería morirme. Cuando lograba conciliar el sueño soñaba con mi propia muerte: soñaba que estaba muerto y enterrado, como atrapado en un cubo de hielo negro, inmóvil, ciego, pero pensando, sin poder dejar de pensar, sin poder dejar de escuchar el ilegible ruido del mundo."],
+['L',"Algunas de las técnicas de auto aniquilación listadas: mediante consumo de fármacos, ahorcamiento, autodefenestración, corte de muñeca, degollamiento, seppuku, saltar de lo alto de un edificio o a los pies de un tren, intoxicación por gas, electrocución, ahogamiento, autoinmolación, congelamiento, por inanición, devorado por arenas movedizas o animales salvajes."],
+['L',"También cuenta con recomendaciones del tipo: consumir una taza de té negro y una tostada aproximadamente una hora antes de decidir suicidarte."],
+['A',"Sufro cierto vértigo a las alturas."],
+['A',"Trama para un relato de ciencia ficción: en múltiples regiones del planeta se encuentran cuerpos extraños: cadáveres extraterrestres de diversas fisionomías, tamaños, colores, número de ojos o carencia total de facciones, órganos inclasificables o en cualquier caso incomprensibles; la tierra se ha convertido en el Aokigahara (el bosque de los suicidas) del universo, el mar de árboles en que la vida alienígena elige colgarse, un fragmentado e inútil paisaje de relojes de péndulo."],
+['A',"Una vez quise escribir de alguien que salta desde una terraza; pero cuando lo hace no es él quien cae, sino todo lo demás."],
+['A',"Empezando por el edificio del que se lanzó, los ladrillos lloviendo inversamente, el pavimento con sus líneas blancas, el concreto pretensado de los postes eléctricos y las plantas epífitas desperdigadas por sus cables, los árboles, con sus hojas y pájaros; mientras tanto, él mira la manera en que cada cosa se aleja, se empequeñece, se adelgaza y se pierde, como si se tratase de los créditos finales de una película."],
+['L',"Por otra parte, Wataru consiste en un solo kanji, el cual posee distintos matices según el contexto: puede ser «cruzar» (un río o un obstáculo), «terminar» o «concluir» algo, así como también «salvar» o «ayudar» (como en el concepto budista de cruzar hacia la salvación)."],
+['A',"Aunque el suicidio es un fin, suele dejarnos con la sensación de inconclusión."]];
+let S;try{S=JSON.parse(localStorage.getItem('tarjetas-v1')||'null')}catch(e){}
+S=S||{items:SEED.map(([t,x])=>({id:uid(),t,x})),f:'all',mode:'cards',del:null};
+const save=()=>{try{localStorage.setItem('tarjetas-v1',JSON.stringify(S))}catch(e){}};
+const NM={L:'Libro',A:'Autoficción'};let drag=null,copied=false;
+function grow(e){e.style.height='auto';e.style.height=e.scrollHeight+'px'}
+function r(){save();const n=t=>S.items.filter(i=>i.t===t).length,w=S.items.reduce((a,i)=>a+(i.x.trim()?i.x.trim().split(/\s+/).length:0),0);
+$('#sub').textContent=S.items.length+' oraciones · '+w+' palabras';
+let h='<div class="bar">'+[['all','Todas '+S.items.length],['L','Libro '+n('L')],['A','Autoficción '+n('A')]].map(([k,l])=>`<button class="${S.f===k&&S.mode==='cards'?'on':''}" onclick="S.f='${k}';S.mode='cards';r()">${l}</button>`).join('')+`<button class="${S.mode==='read'?'on':''}" onclick="S.mode='read';r()">Lectura</button><span class="sp"></span><button onclick="add('L')">+ Libro</button><button onclick="add('A')">+ Autoficción</button><button onclick="copiar()">${copied?'Copiado':'Copiar texto'}</button><button onclick="exportar()">Exportar copia</button><button onclick="document.getElementById('imp').click()">Importar copia</button><input id="imp" type="file" accept="application/json,.json" hidden onchange="importar(this)"></div>`;
+if(S.mode==='read'){h+='<div class="bar"><button class="'+(S.para?'':'on')+'" onclick="S.para=0;r()">Oraciones separadas</button><button class="'+(S.para?'on':'')+'" onclick="S.para=1;r()">Un solo párrafo</button></div><p class="leg"><b class="L">Cursiva azul</b> = Libro · <b class="A">texto normal</b> = Autoficción</p><div class="read">'+(S.para?'<p>'+S.items.map(i=>`<span class="${i.t}">${esc(i.x)}</span>`).join(' ')+'</p>':S.items.map(i=>`<p><span class="${i.t}">${esc(i.x)}</span></p>`).join(''))+'</div>'}
+else{const fl=S.f!=='all';S.items.forEach((i,k)=>{if(fl&&i.t!==S.f)return;h+=`<div class="card ${i.t}" ondragover="ov(event,this)" ondragleave="this.classList.remove('over')" ondrop="dp(event,${k})"><div class="side"><span class="h" ${fl?'':`draggable="true" ondragstart="ds(event,${k},this)" title="Arrastrar"`}>${fl?'':'⋮⋮'}</span><span>${k+1}</span></div><div><button class="tg" onclick="tog(${k})" title="Cambiar tipo">${NM[i.t]}</button><textarea aria-label="Oración ${k+1}" oninput="upd(${k},this)">${esc(i.x)}</textarea></div><div class="act">${fl?'':`<button aria-label="Subir" onclick="mv(${k},-1)">↑</button><button aria-label="Bajar" onclick="mv(${k},1)">↓</button>`}<button aria-label="Eliminar" onclick="del(${k})">${S.del===i.id?'¿?':'✕'}</button></div></div>`})}
+$('#app').innerHTML=h;document.querySelectorAll('textarea').forEach(grow)}
+function upd(k,e){S.items[k].x=e.value;grow(e);save()}
+function tog(k){S.items[k].t=S.items[k].t==='L'?'A':'L';r()}
+function mv(k,d){const j=k+d;if(j<0||j>=S.items.length)return;[S.items[k],S.items[j]]=[S.items[j],S.items[k]];r()}
+function add(t){S.items.push({id:uid(),t,x:''});S.f='all';S.mode='cards';r();const a=document.querySelectorAll('textarea');a[a.length-1].focus();scrollTo(0,document.body.scrollHeight)}
+function del(k){const i=S.items[k];if(S.del!==i.id){S.del=i.id;return r()}S.items.splice(k,1);S.del=null;r()}
+function ds(e,k,el){drag=k;e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',String(k));e.dataTransfer.setDragImage(el.closest('.card'),20,20)}catch(x){}}
+function ov(e,el){if(drag!==null){e.preventDefault();el.classList.add('over')}}
+function dp(e,k){e.preventDefault();if(drag===null||drag===k){drag=null;return r()}const [m]=S.items.splice(drag,1);S.items.splice(k,0,m);drag=null;r()}
+function copiar(){const t=S.items.map(i=>i.x).join(S.mode==='read'&&S.para?' ':'\n\n');const ok=()=>{copied=true;r();setTimeout(()=>{copied=false;r()},1500)};
+const fb=()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(e){}a.remove()};
+try{navigator.clipboard.writeText(t).then(ok,fb)}catch(e){fb()}}
+function exportar(){const b=new Blob([JSON.stringify({v:1,items:S.items},null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='tarjetas-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function importar(el){const f=el.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const d=JSON.parse(rd.result);if(!d||!Array.isArray(d.items))throw 0;if(!confirm('Esto reemplaza tus tarjetas actuales. ¿Continuar?')){el.value='';return}S.items=d.items.map(i=>({id:i.id||uid(),t:i.t||'L',x:String(i.x||'')}));r()}catch(e){alert('Archivo no válido')}el.value=''};rd.readAsText(f)}
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+r();
+</script></body></html>
